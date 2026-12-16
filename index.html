@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manual Workshop</title>
+<style>
+:root{color-scheme:light;--bg:#e6eaec;--panel:#fff;--soft:#f3f5f6;--ink:#18232b;--mut:#56646e;--line:#cfd7db;--acc:#0a6470;--acc2:#e0eff0;--bad:#b3261e;--warn:#8a5200;--ok:#1d6b3c}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:14px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:5px;padding:5px 10px;white-space:nowrap}
+button:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}
+button:disabled{opacity:.4;cursor:default}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.pri:hover:not(:disabled){background:#084f59;color:#fff}
+button.ic{border-color:transparent;background:none;padding:3px 7px}
+button.ic:hover:not(:disabled){background:var(--acc2)}
+button.del:hover:not(:disabled){color:var(--bad);border-color:var(--bad)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+input,select,textarea{border:1px solid var(--line);border-radius:5px;background:#fff;padding:6px 8px;width:100%;min-width:0}
+input[type=checkbox]{width:auto}input[type=color]{padding:2px;height:34px;width:60px}
+textarea{resize:vertical;field-sizing:content;min-height:3.4em;display:block}
+:disabled{background-color:var(--soft)}
+label{display:block;font-size:12.5px;color:var(--mut)}label>input,label>select,label>textarea{margin-top:3px;color:var(--ink);font-size:14px}
+h1,h2,h3,p{margin:0}h2{font-size:19px}h3{font-size:14px}
+header{display:flex;align-items:center;gap:18px;background:var(--ink);color:#fff;padding:0 16px;min-height:48px;flex-wrap:wrap}
+header b{font-size:15px}
+nav{display:flex;align-self:stretch;flex-wrap:wrap}
+nav button{background:none;border:0;border-radius:0;color:#c3ced4;padding:12px 13px;border-bottom:3px solid transparent}
+nav button:hover:not(:disabled){color:#fff}nav button[aria-current=true]{color:#fff;border-color:#5cc3cd}
+#uil{width:auto;background:#2a3a45;color:#fff;border-color:#4a5c68;padding:4px 6px}
+#saved{margin-left:auto;color:#c3ced4;font-size:12.5px}
+main{flex:1;min-height:0;display:grid}
+.work{display:grid;grid-template-columns:290px minmax(380px,1fr) minmax(340px,1fr);min-height:0}
+.pane{min-height:0;min-width:0;overflow:auto;background:var(--panel);border-right:1px solid var(--line)}
+.pane.prev{background:var(--bg);border:0;display:flex;flex-direction:column;overflow:hidden}
+.bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:2}
+.bar select{width:auto;max-width:190px}.grow{flex:1!important}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mut{color:var(--mut)}.small{font-size:12.5px}
+#panes{display:none}
+.tree{list-style:none;margin:0;padding:6px 0}
+.tr{display:flex;align-items:center;width:100%;border:0;border-radius:0;text-align:left;gap:7px;padding:6px 12px;background:none;white-space:normal}
+.tr:hover:not(:disabled){background:var(--soft);color:inherit}.tr.on{background:var(--acc2);box-shadow:inset 3px 0 var(--acc)}
+.tr .n{color:var(--mut);font-variant-numeric:tabular-nums}.tr .t{flex:1}
+.tr.before{box-shadow:inset 0 2px var(--acc)}.tr.after{box-shadow:inset 0 -2px var(--acc)}.tr.into{background:var(--acc2);outline:1px dashed var(--acc)}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;border:2px solid var(--mut)}
+.dot.review{border-color:#d08700;background:#f6c15a}.dot.released{border-color:var(--ok);background:var(--ok)}
+.fold{font-weight:600;padding:12px 12px 3px;font-size:12.5px;color:var(--mut)}
+.ed{padding:14px 16px 60px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.title{font-size:20px;font-weight:600}
+.blk{border:1px solid var(--line);border-radius:6px;margin-top:12px;background:#fff}
+.blk>.hd{display:flex;align-items:center;gap:4px;background:var(--soft);border-radius:6px 6px 0 0;padding:4px 6px 4px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.blk .bd{padding:10px;display:grid;gap:8px}
+.blk.danger{border-left:5px solid #c8102e}.blk.warning{border-left:5px solid #ff8200}.blk.caution{border-left:5px solid #ffd100}.blk.notice{border-left:5px solid #0057b8}
+.src{background:var(--soft);padding:6px 8px;border-radius:4px;white-space:pre-wrap;font-size:13px;color:var(--mut)}
+.chips{display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:12.5px}
+.chip{display:inline-flex;gap:4px;align-items:center;color:var(--ink);font-size:12.5px}
+.flag{font-size:12px;padding:1px 7px;border-radius:9px;background:#fff0d2;color:var(--warn)}.flag.ok{background:#dff1e5;color:var(--ok)}.flag.bad{background:#fbe3e1;color:var(--bad)}
+.add{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.msg{background:var(--acc2);padding:9px 12px;border-radius:5px;margin:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tw{overflow:auto}.grid{border-collapse:collapse;width:100%}.grid td,.grid th{padding:3px;text-align:left;font-weight:400;min-width:90px}.grid th{font-size:12.5px;color:var(--mut);font-weight:600}
+#pv{flex:1;overflow:auto;padding:18px}
+.page{overflow:auto;padding:22px;min-height:0}.page>section{background:#fff;border:1px solid var(--line);border-radius:7px;padding:18px;margin:0 auto 16px;max-width:1080px}
+.media{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:14px}
+.media figure{margin:0;border:1px solid var(--line);border-radius:6px;overflow:hidden}.media img{width:100%;height:130px;object-fit:contain;background:var(--soft);display:block}.media figcaption{padding:8px;display:grid;gap:6px}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:12px}
+dialog{border:0;border-radius:9px;padding:0;width:min(620px,94vw);box-shadow:0 16px 60px #0005;color:var(--ink)}dialog::backdrop{background:#10202a88}
+dialog form{padding:20px;display:grid;gap:13px}.end{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.pick{max-height:45vh;overflow:auto;border:1px solid var(--line);border-radius:5px}
+.chk{list-style:none;padding:0;margin:0;max-height:34vh;overflow:auto}.chk button{width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;white-space:normal;display:flex;gap:8px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:7px;padding:9px 14px;display:flex;gap:12px;align-items:center;z-index:9}#toast[hidden]{display:none}
+.empty{padding:30px 18px;color:var(--mut);text-align:center;display:grid;gap:12px;justify-items:center}
+@media(max-width:1080px){
+ #panes{display:flex;gap:6px;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line)}#panes button{flex:1}#panes [aria-pressed=true]{background:var(--acc2);border-color:var(--acc)}
+ main.w{grid-template-rows:auto 1fr}.work{grid-template-columns:1fr}.work .pane{display:none}
+ .work[data-p=tree] .ptree,.work[data-p=edit] .pedit{display:block}.work[data-p=prev] .prev{display:flex}.page{padding:12px}
+}
+</style>
+</head>
+<body>
+<header><b id="app"></b><nav id="nav"></nav><span id="saved" role="status"></span><select id="uil" aria-label="Interface language"><option value="en">English</option><option value="da">Dansk</option><option value="es">Español</option></select></header>
+<main id="main"></main>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="file" hidden>
+<script>
+"use strict";
+/* ---------- utilidades ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const clone=o=>structuredClone(o);
+/* idioma de la interfaz: texto base -> [inglés, danés] */
+let uiL="en";try{const l=localStorage.getItem("ui-lang");if(["en","da","es"].includes(l))uiL=l}catch{}
+const TR={
+"Taller de Manuales":["Manual Workshop","Manualværksted"],
+"Guardando…":["Saving…","Gemmer…"],
+"Guardado en este navegador":["Saved in this browser","Gemt i denne browser"],
+"No se pudo guardar: exporta una copia en Ajustes":["Could not save: export a copy in Settings","Kunne ikke gemme: eksportér en kopi under Indstillinger"],
+"Proyecto modificado en otra pestaña":["Project changed in another tab","Projektet er ændret i en anden fane"],
+"Recarga para trabajar con la versión más reciente.":["Reload to work with the latest version.","Genindlæs for at arbejde med den nyeste version."],
+"Recargar":["Reload","Genindlæs"],
+"Deshacer":["Undo","Fortryd"],
+"Borrador":["Draft","Kladde"],
+"En revisión":["In review","Til gennemgang"],
+"Liberado":["Released","Frigivet"],
+"Párrafo":["Paragraph","Afsnit"],
+"Subtítulo":["Subheading","Underoverskrift"],
+"Pasos":["Steps","Trin"],
+"Lista":["List","Liste"],
+"Advertencia":["Warning","Advarsel"],
+"Nota":["Note","Note"],
+"Imagen":["Image","Billede"],
+"Tabla":["Table","Tabel"],
+"Peligro (muerte o lesión grave segura)":["Danger (will cause death or serious injury)","Fare (medfører død eller alvorlig skade)"],
+"Advertencia (posible muerte o lesión grave)":["Warning (could cause death or serious injury)","Advarsel (kan medføre død eller alvorlig skade)"],
+"Precaución (lesión leve)":["Caution (minor injury)","Forsigtig (mindre personskade)"],
+"Aviso (daños materiales)":["Notice (property damage)","Bemærk (materiel skade)"],
+"Falta la imagen":["Image missing","Billedet mangler"],
+"El título del manual no está traducido":["The manual title is not translated","Manualens titel er ikke oversat"],
+"El manual no tiene contenido para esta selección":["The manual has no content for this selection","Manualen har intet indhold for dette valg"],
+"sin versión liberada; no se publicará, ni sus submódulos":["no released version; it and its submodules will not be published","ingen frigivet version; modulet og dets undermoduler udgives ikke"],
+"módulo sin liberar":["module not released","modulet er ikke frigivet"],
+"está vacío":["is empty","er tomt"],
+"falta una imagen":["an image is missing","et billede mangler"],
+"advertencia incompleta (peligro, consecuencia y medidas)":["incomplete warning (hazard, consequence and measures)","ufuldstændig advarsel (fare, konsekvens og forholdsregler)"],
+"elemento(s) sin traducir; saldrán en":["untranslated item(s); they will appear in","uoversatte element(er); de vises på"],
+"traducción(es) desactualizada(s)":["outdated translation(s)","forældede oversættelse(r)"],
+"variable sin valor:":["variable without a value:","variabel uden værdi:"],
+"referencia a un módulo que no está en esta publicación":["reference to a module that is not in this publication","henvisning til et modul, der ikke er med i denne udgivelse"],
+"Manuales":["Manuals","Manualer"],
+"Módulos":["Modules","Moduler"],
+"Imágenes":["Images","Billeder"],
+"Productos y variables":["Products and variables","Produkter og variabler"],
+"Ajustes":["Settings","Indstillinger"],
+"Estructura":["Structure","Struktur"],
+"Biblioteca":["Library","Bibliotek"],
+"Editar":["Edit","Rediger"],
+"Vista previa":["Preview","Forhåndsvisning"],
+"Idioma":["Language","Sprog"],
+"Producto":["Product","Produkt"],
+"Todos los productos":["All products","Alle produkter"],
+"Manual completo":["Full manual","Hele manualen"],
+"Publicar…":["Publish…","Udgiv…"],
+"Este módulo no se incluye para el producto elegido.":["This module is not included for the selected product.","Dette modul er ikke med for det valgte produkt."],
+"Aquí aparecerá la vista previa.":["The preview will appear here.","Forhåndsvisningen vises her."],
+"Todavía no hay manuales.":["There are no manuals yet.","Der er ingen manualer endnu."],
+"Crear manual":["Create manual","Opret manual"],
+"Nuevo manual":["New manual","Ny manual"],
+"Portada y datos del manual":["Cover and manual details","Forside og manualdata"],
+"Datos":["Details","Data"],
+"+ Nuevo":["+ New","+ Ny"],
+"+ Reutilizar":["+ Reuse","+ Genbrug"],
+"Subir":["Move up","Flyt op"],
+"Bajar":["Move down","Flyt ned"],
+"Subir de nivel":["Move out a level","Ryk et niveau ud"],
+"Anidar":["Nest","Ryk ind"],
+"Quitar del manual":["Remove from manual","Fjern fra manualen"],
+"Añade un módulo nuevo o reutiliza uno de la biblioteca.":["Add a new module or reuse one from the library.","Tilføj et nyt modul, eller genbrug et fra biblioteket."],
+"manual":["manual","manual"],
+"manuales":["manuals","manualer"],
+"sin usar":["unused","ikke brugt"],
+"No hay módulos que mostrar.":["No modules to show.","Ingen moduler at vise."],
+"Buscar en los módulos":["Search modules","Søg i moduler"],
+"Buscar":["Search","Søg"],
+"Válido para:":["Valid for:","Gælder for:"],
+"(sin marcar: todos)":["(none checked: all)","(intet valgt: alle)"],
+"Selecciona o crea un módulo para editarlo.":["Select or create a module to edit it.","Vælg eller opret et modul for at redigere det."],
+"versión":["version","version"],
+"Enviar a revisión":["Send for review","Send til gennemgang"],
+"Volver a borrador":["Back to draft","Tilbage til kladde"],
+"Liberar":["Release","Frigiv"],
+"Nueva versión":["New version","Ny version"],
+"Historial":["History","Historik"],
+"Este módulo está liberado y bloqueado. Crea una nueva versión para modificarlo.":["This module is released and locked. Create a new version to change it.","Dette modul er frigivet og låst. Opret en ny version for at ændre det."],
+"Los cambios se aplicarán en":["Changes will apply to","Ændringer slår igennem i"],
+"manuales:":["manuals:","manualer:"],
+"Estás traduciendo al":["You are translating into","Du oversætter til"],
+"La estructura se edita en":["Edit the structure in","Strukturen redigeres på"],
+"Título del módulo":["Module title","Modultitel"],
+"Carpeta":["Folder","Mappe"],
+"Insertar variable":["Insert variable","Indsæt variabel"],
+"Insertar referencia":["Insert reference","Indsæt henvisning"],
+"Elegir…":["Choose…","Vælg…"],
+"Título desactualizado":["Title outdated","Titlen er forældet"],
+"Sigue siendo válido":["Still valid","Stadig gyldig"],
+"Añadir:":["Add:","Tilføj:"],
+"Formato: **negrita**, *cursiva*. En los pasos, cada línea es un paso y las que empiezan por «>» son su resultado.":["Formatting: **bold**, *italic*. In steps, each line is one step; lines starting with “>” are its result.","Formatering: **fed**, *kursiv*. I trin er hver linje ét trin; linjer, der starter med “>”, er resultatet."],
+"Duplicar módulo":["Duplicate module","Dublér modul"],
+"Eliminar módulo":["Delete module","Slet modul"],
+"Está en uso en:":["In use in:","Bruges i:"],
+"Para eliminarlo, quítalo antes de los manuales.":["To delete it, first remove it from the manuals.","Fjern det fra manualerne, før du sletter det."],
+"Nivel":["Level","Niveau"],
+"Símbolo":["Symbol","Symbol"],
+"Peligro general":["General hazard","Generel fare"],
+"Electricidad":["Electricity","Elektricitet"],
+"Superficie caliente":["Hot surface","Varm overflade"],
+"Tipo y fuente del peligro":["Type and source of hazard","Farens art og kilde"],
+"Consecuencias":["Consequences","Konsekvenser"],
+"Medidas para evitarlo (una por línea)":["Measures to avoid it (one per line)","Forholdsregler (én pr. linje)"],
+"Ancho %":["Width %","Bredde %"],
+"Subir…":["Upload…","Upload…"],
+"Pie de imagen":["Caption","Billedtekst"],
+"Fila":["Row","Række"],
+"columna":["column","kolonne"],
+"Columna":["Column","Kolonne"],
+"Texto":["Text","Tekst"],
+"Un paso por línea":["One step per line","Ét trin pr. linje"],
+"Un elemento por línea":["One item per line","Ét punkt pr. linje"],
+"Texto de la nota":["Note text","Notens tekst"],
+"Subir bloque":["Move block up","Flyt blok op"],
+"Bajar bloque":["Move block down","Flyt blok ned"],
+"Eliminar bloque":["Delete block","Slet blok"],
+"Eliminar":["Delete","Slet"],
+"Sin traducir":["Untranslated","Ikke oversat"],
+"Desactualizada":["Outdated","Forældet"],
+"Subir imágenes…":["Upload images…","Upload billeder…"],
+"Nombre":["Name","Navn"],
+"En uso:":["In use:","I brug:"],
+"Sin usar":["Unused","Ikke brugt"],
+"Reemplazar":["Replace","Erstat"],
+"Está en uso":["In use","I brug"],
+"Sube fotos, dibujos o tu logotipo. Al reemplazar una imagen, se actualiza en todos los manuales.":["Upload photos, drawings or your logo. Replacing an image updates it in every manual.","Upload fotos, tegninger eller dit logo. Når du erstatter et billede, opdateres det i alle manualer."],
+"Productos":["Products","Produkter"],
+"Cada producto es una variante: filtra los bloques marcados para él y aplica sus valores de variables.":["Each product is a variant: it filters the blocks marked for it and applies its variable values.","Hvert produkt er en variant: det filtrerer blokke, der er markeret til det, og bruger dets variabelværdier."],
+"Nombre del producto":["Product name","Produktnavn"],
+"Eliminar producto":["Delete product","Slet produkt"],
+"Sin productos.":["No products.","Ingen produkter."],
+"Variables":["Variables","Variabler"],
+"Variable":["Variable","Variabel"],
+"En los textos se escriben como {{nombre}}. Si un producto no tiene valor propio, se usa el valor general.":["Write them in text as {{name}}. If a product has no value of its own, the general value is used.","Skriv dem i teksten som {{navn}}. Har et produkt ikke sin egen værdi, bruges den generelle værdi."],
+"Descripción":["Description","Beskrivelse"],
+"Valor general":["General value","Generel værdi"],
+"Valor para":["Value for","Værdi for"],
+"Eliminar variable":["Delete variable","Slet variabel"],
+"Diseño de las publicaciones":["Publication design","Udgivelsernes design"],
+"Empresa":["Company","Virksomhed"],
+"Logotipo":["Logo","Logo"],
+"Sin logotipo":["No logo","Intet logo"],
+"Color principal":["Main colour","Hovedfarve"],
+"Idiomas":["Manual languages","Manualsprog"],
+"Idioma de origen:":["Source language:","Kildesprog:"],
+"Al quitar un idioma no se borran sus traducciones.":["Removing a language does not delete its translations.","Oversættelser slettes ikke, når et sprog fjernes."],
+"Copia de seguridad":["Backup","Sikkerhedskopi"],
+"El proyecto se guarda solo en este navegador. Exporta copias con frecuencia, sobre todo antes de borrar datos de navegación o cambiar de equipo.":["The project is stored only in this browser. Export copies often, especially before clearing browsing data or changing computer.","Projektet gemmes kun i denne browser. Eksportér ofte en kopi, især før du rydder browserdata eller skifter computer."],
+"Exportar proyecto":["Export project","Eksportér projekt"],
+"Importar proyecto…":["Import project…","Importér projekt…"],
+"Empezar proyecto vacío…":["Start empty project…","Start tomt projekt…"],
+"Cancelar":["Cancel","Annuller"],
+"Cerrar":["Close","Luk"],
+"Datos del manual":["Manual details","Manualdata"],
+"Título":["Title","Titel"],
+"N.º de documento":["Document no.","Dokumentnr."],
+"Edición":["Edition","Udgave"],
+"Fecha":["Date","Dato"],
+"Duplicar manual":["Duplicate manual","Dublér manual"],
+"Eliminar manual":["Delete manual","Slet manual"],
+"Guardar":["Save","Gem"],
+"Crear":["Create","Opret"],
+"Publicar":["Publish","Udgiv"],
+"Usar solo versiones liberadas":["Use released versions only","Brug kun frigivne versioner"],
+"Control de calidad":["Quality check","Kvalitetskontrol"],
+"errores,":["errors,","fejl,"],
+"avisos":["notices","advarsler"],
+"Sin problemas":["No problems","Ingen problemer"],
+"Error":["Error","Fejl"],
+"Aviso":["Notice","Advarsel"],
+"Para el PDF, elige «Guardar como PDF» en la ventana de impresión.":["For a PDF, choose “Save as PDF” in the print window.","Vælg “Gem som PDF” i udskriftsvinduet for at få en PDF."],
+"Descargar HTML":["Download HTML","Hent HTML"],
+"Imprimir / PDF":["Print / PDF","Udskriv / PDF"],
+"Impresión":["Print","Udskrift"],
+"No se pudo leer la imagen":["Could not read the image","Billedet kunne ikke læses"],
+"No se pudo leer":["Could not read","Kunne ikke læse"],
+"Manual eliminado; sus módulos siguen en la biblioteca":["Manual deleted; its modules remain in the library","Manualen er slettet; modulerne er stadig i biblioteket"],
+"(copia)":["(copy)","(kopi)"],
+"Manual duplicado: comparte los mismos módulos":["Manual duplicated: it shares the same modules","Manualen er dubleret og deler de samme moduler"],
+"Nuevo módulo":["New module","Nyt modul"],
+"Reutilizar un módulo":["Reuse a module","Genbrug et modul"],
+"Quitado del manual; el módulo sigue en la biblioteca":["Removed from the manual; the module remains in the library","Fjernet fra manualen; modulet er stadig i biblioteket"],
+"Versión":["Version","Version"],
+"liberada":["released","frigivet"],
+"Versiones liberadas":["Released versions","Frigivne versioner"],
+"Recuperar":["Restore","Gendan"],
+"Recuperar copia ese contenido a un borrador; el historial no cambia.":["Restoring copies that content into a draft; the history does not change.","Gendan kopierer indholdet til en kladde; historikken ændres ikke."],
+"recuperada como borrador":["restored as a draft","gendannet som kladde"],
+"Bloque eliminado":["Block deleted","Blokken er slettet"],
+"Fila eliminada":["Row deleted","Rækken er slettet"],
+"Columna eliminada":["Column deleted","Kolonnen er slettet"],
+"Módulo eliminado":["Module deleted","Modulet er slettet"],
+"Imagen reemplazada":["Image replaced","Billedet er erstattet"],
+"Imagen eliminada":["Image deleted","Billedet er slettet"],
+"Nuevo producto":["New product","Nyt produkt"],
+"No se puede eliminar: hay contenido marcado para él en":["Cannot delete: content is marked for it in","Kan ikke slettes: der er indhold markeret til det i"],
+"Producto eliminado":["Product deleted","Produktet er slettet"],
+"Variable eliminada":["Variable deleted","Variablen er slettet"],
+"Manual descargado en HTML":["Manual downloaded as HTML","Manualen er hentet som HTML"],
+"Copia del proyecto descargada":["Project backup downloaded","Sikkerhedskopien er hentet"],
+"Ese archivo no es una copia válida del proyecto":["That file is not a valid project backup","Filen er ikke en gyldig sikkerhedskopi"],
+"Importar proyecto":["Import project","Importér projekt"],
+"Se sustituirá el proyecto actual por":["The current project will be replaced by","Det aktuelle projekt erstattes af"],
+"manuales,":["manuals,","manualer,"],
+"módulos":["modules","moduler"],
+"Sustituir":["Replace","Erstat"],
+"Proyecto importado":["Project imported","Projektet er importeret"],
+"Empezar proyecto vacío":["Start empty project","Start tomt projekt"],
+"Se sustituirá el proyecto actual. Exporta antes una copia si quieres conservarlo.":["The current project will be replaced. Export a copy first if you want to keep it.","Det aktuelle projekt erstattes. Eksportér først en kopi, hvis du vil beholde det."],
+"Idioma de origen":["Source language","Kildesprog"],
+"Empezar vacío":["Start empty","Start tomt"],
+"Proyecto vacío creado":["Empty project created","Tomt projekt oprettet"],
+"El nombre debe ser único y sin símbolos especiales":["The name must be unique and contain no special symbols","Navnet skal være unikt og uden specialtegn"],
+"Variable renombrada también en los textos":["Variable renamed in the texts too","Variablen er også omdøbt i teksterne"],
+"Haz clic primero en el texto donde quieres insertarlo":["First click in the text where you want to insert it","Klik først i den tekst, hvor det skal indsættes"],
+"«":["“","“"],
+"»":["”","”"]};
+const _=s=>uiL==="es"?s:TR[s]?.[uiL==="da"?1:0]??s;
+const trObj=o=>new Proxy(o,{get:(o,k)=>typeof o[k]==="string"?_(o[k]):o[k]});
+const LANGS={en:"English",da:"Dansk",es:"Español",de:"Deutsch",fr:"Français",it:"Italiano",pt:"Português"};
+const STAT=trObj({draft:"Borrador",review:"En revisión",released:"Liberado"});
+const TYPES=trObj({p:"Párrafo",h:"Subtítulo",steps:"Pasos",list:"Lista",warn:"Advertencia",note:"Nota",img:"Imagen",table:"Tabla"});
+const FIELDS={p:["text"],h:["text"],steps:["text"],list:["text"],note:["text"],warn:["hazard","consequence","measures"],img:["caption"],table:["rows"]};
+const LEVELS=trObj({danger:"Peligro (muerte o lesión grave segura)",warning:"Advertencia (posible muerte o lesión grave)",caution:"Precaución (lesión leve)",notice:"Aviso (daños materiales)"});
+const OUT={
+ es:{toc:"Índice",danger:"PELIGRO",warning:"ADVERTENCIA",caution:"PRECAUCIÓN",notice:"AVISO",note:"Nota",fig:"Fig.",see:"véase",prod:"Producto",doc:"Documento",date:"Fecha"},
+ en:{toc:"Contents",danger:"DANGER",warning:"WARNING",caution:"CAUTION",notice:"NOTICE",note:"Note",fig:"Fig.",see:"see",prod:"Product",doc:"Document",date:"Date"},
+ da:{toc:"Indhold",danger:"FARE",warning:"ADVARSEL",caution:"FORSIGTIG",notice:"BEMÆRK",note:"Info",fig:"Fig.",see:"se",prod:"Produkt",doc:"Dokument",date:"Dato"},
+ de:{toc:"Inhalt",danger:"GEFAHR",warning:"WARNUNG",caution:"VORSICHT",notice:"HINWEIS",note:"Info",fig:"Abb.",see:"siehe",prod:"Produkt",doc:"Dokument",date:"Datum"},
+ fr:{toc:"Sommaire",danger:"DANGER",warning:"AVERTISSEMENT",caution:"ATTENTION",notice:"AVIS",note:"Remarque",fig:"Fig.",see:"voir",prod:"Produit",doc:"Document",date:"Date"},
+ it:{toc:"Indice",danger:"PERICOLO",warning:"AVVERTENZA",caution:"ATTENZIONE",notice:"AVVISO",note:"Nota",fig:"Fig.",see:"vedere",prod:"Prodotto",doc:"Documento",date:"Data"},
+ pt:{toc:"Índice",danger:"PERIGO",warning:"ATENÇÃO",caution:"CUIDADO",notice:"AVISO",note:"Nota",fig:"Fig.",see:"ver",prod:"Produto",doc:"Documento",date:"Data"}};
+
+/* ---------- datos ---------- */
+let S=null;
+const ui={view:"manuals",mid:null,nid:null,tid:null,lang:"en",pid:"",full:false,q:"",pane:"tree"};
+function emptyState(src="en",company=""){return{v:1,settings:{company,color:"#0a6470",logo:null,src,langs:[src]},topics:{},manuals:{},products:[],vars:[],media:{}}}
+function newTopic(title,folder="General"){const s=S.settings.src;return{id:uid(),title:{[s]:title},titleSrc:{},folder,status:"draft",rev:1,blocks:[],history:[],updated:Date.now()}}
+function newBlock(type){const s=S.settings.src,b={id:uid(),type,products:[],f:{[s]:{}},src:{}};
+ for(const k of FIELDS[type])b.f[s][k]=k==="rows"?[["",""],["",""]]:"";
+ if(type==="warn"){b.level="warning";b.sym="general"}if(type==="img"){b.media=null;b.width=80}return b}
+
+function seed(){
+ S=emptyState("en","Hidromec (example)");S.settings.langs=["en","da"];
+ S.products=[{id:"bc200",name:"BC-200"},{id:"bc300",name:"BC-300"}];
+ S.vars=[{id:uid(),key:"model",desc:"Model name",def:"BC",v:{bc200:"BC-200",bc300:"BC-300"}},
+  {id:uid(),key:"flow",desc:"Maximum flow rate",def:"",v:{bc200:"18 m³/h",bc300:"32 m³/h"}},
+  {id:uid(),key:"voltage",desc:"Rated voltage",def:"400 V / 50 Hz",v:{}},
+  {id:uid(),key:"torque",desc:"Cover tightening torque",def:"",v:{bc200:"12 Nm",bc300:"20 Nm"}}];
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" font-family="Arial" font-size="18"><g fill="#fff" stroke="#222" stroke-width="3" stroke-linejoin="round"><path d="M60 282h500v18H60z"/><path d="M360 250h40l10 32h-60zM470 250h40l10 32h-60z"/><rect x="330" y="120" width="210" height="130" rx="10"/><path d="M350 145h170M350 170h170M350 195h170M350 220h170" stroke-width="2"/><rect x="390" y="88" width="80" height="32"/><path d="M540 132h30v106h-30z"/><rect x="262" y="172" width="68" height="26"/><path d="M130 250h110l14 32H116z"/><circle cx="185" cy="185" r="78"/><path d="M157 112V70h56v42"/><path d="M143 56h84v14h-84z"/><circle cx="185" cy="185" r="36"/><circle cx="185" cy="185" r="12" fill="#222"/><path d="M107 160H74v50h33M74 150H60v70h14z"/></g><g stroke="#0a6470" stroke-width="2"><path d="M67 150V112M227 62h50M296 172v-56M430 88V48M555 132V82"/></g><g fill="#0a6470"><circle cx="67" cy="98" r="15"/><circle cx="291" cy="62" r="15"/><circle cx="296" cy="102" r="15"/><circle cx="430" cy="33" r="15"/><circle cx="555" cy="67" r="15"/></g><g fill="#fff" text-anchor="middle" font-weight="bold"><text x="67" y="104">1</text><text x="291" y="68">2</text><text x="296" y="108">3</text><text x="430" y="39">4</text><text x="555" y="73">5</text></g></svg>`;
+ S.media.bomba={id:"bomba",name:"Pump overview",data:"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)};
+ const B=(type,en,da,x={})=>{const b={id:uid(),type,products:[],f:{en},src:{},...x};if(da){b.f.da=da;b.src.da=JSON.stringify(en)}return b};
+ const t=(s)=>({text:s});
+ const T=(id,folder,a,b,status,blocks)=>{const o={id,folder,title:{en:a},titleSrc:{},status,rev:1,blocks,history:[],updated:Date.now()};if(b){o.title.da=b;o.titleSrc.da=a}if(status==="released")o.history.push(snap(o));S.topics[id]=o};
+ T("intro","General","About this manual","Om denne manual","released",[B("p",t("This manual describes the installation, operation and maintenance of the **{{model}}** centrifugal pump. Read it completely before starting and keep it with the equipment."),t("Denne manual beskriver installation, drift og vedligeholdelse af centrifugalpumpen **{{model}}**. Læs hele manualen, før du går i gang, og opbevar den sammen med udstyret."))]);
+ T("seg","Safety","Safety","Sikkerhed","released",[B("p",t("Only qualified personnel may work on the pump."),t("Kun kvalificeret personale må arbejde på pumpen."))]);
+ T("elec","Safety","Electrical hazard","Elektrisk fare","released",[B("warn",{hazard:"Electrical voltage in the terminal box.",consequence:"Contact with live parts causes death or serious injury.",measures:"Disconnect the power supply.\nLock the switch against reconnection.\nVerify the absence of voltage."},{hazard:"Elektrisk spænding i klemkassen.",consequence:"Berøring af spændingsførende dele medfører død eller alvorlig personskade.",measures:"Afbryd strømforsyningen.\nLås afbryderen mod genindkobling.\nKontrollér, at der ikke er spænding."},{level:"danger",sym:"electric"})]);
+ T("vista","Description","Overview","Oversigt","released",[B("img",{caption:"Components of the {{model}} pump"},{caption:"Komponenter i pumpen {{model}}"},{media:"bomba",width:90}),B("table",{rows:[["No.","Component"],["1","Suction flange"],["2","Discharge flange"],["3","Shaft and coupling"],["4","Terminal box"],["5","Fan cover"]]},{rows:[["Nr.","Komponent"],["1","Sugeflange"],["2","Trykflange"],["3","Aksel og kobling"],["4","Klemkasse"],["5","Ventilatordæksel"]]})]);
+ T("datos","Description","Technical data","Tekniske data","released",[B("table",{rows:[["Property","Value"],["Model","{{model}}"],["Maximum flow rate","{{flow}}"],["Power supply","{{voltage}}"]]},{rows:[["Egenskab","Værdi"],["Model","{{model}}"],["Maks. flow","{{flow}}"],["Strømforsyning","{{voltage}}"]]})]);
+ const arr=B("steps",t("Open the suction valve fully.\nPrime the pump with clean water.\nConnect the main switch.\n> The green indicator lights up.\nSlowly open the discharge valve."),t("Åbn sugeventilen helt.\nTilslut hovedafbryderen.\n> Den grønne indikator lyser.\nÅbn langsomt trykventilen."));arr.src.da="{}";
+ T("puesta","Operation","Start-up","Opstart","review",[B("warn",{hazard:"Dry running.",consequence:"The mechanical seal is damaged within seconds.",measures:"Never start the pump without liquid."},{hazard:"Tørløb.",consequence:"Den mekaniske akseltætning beskadiges på få sekunder.",measures:"Start aldrig pumpen uden væske."},{level:"notice",sym:"general"}),arr,B("note",t("On the BC-300, wait 30 seconds before opening the discharge valve."),t("På BC-300 skal du vente 30 sekunder, før trykventilen åbnes."),{products:["bc300"]})]);
+ T("mant","Maintenance","Replacing the mechanical seal",null,"draft",[B("p",t("Before starting, disconnect the pump ([[elec]]).")),B("steps",t("Close the valves and drain the pump.\nLoosen the cover screws.\nReplace the mechanical seal.\nFit the cover and tighten the screws to **{{torque}}**."))]);
+ const N=(topicId,...children)=>({id:uid(),topicId,products:[],children});
+ S.manuals.m1={id:"m1",title:{en:"Instruction manual",da:"Brugsanvisning"},subtitle:{en:"Centrifugal pump",da:"Centrifugalpumpe"},docNo:"HM-BC-001",edition:"1.0",date:"2026-12-16",nodes:[N("intro"),N("seg",N("elec")),N("vista",N("datos")),N("puesta"),N("mant")]};
+ S.manuals.m2={id:"m2",title:{en:"Quick guide",da:"Lynvejledning"},subtitle:{en:"Centrifugal pump",da:"Centrifugalpumpe"},docNo:"HM-BC-002",edition:"1.0",date:"2026-12-16",nodes:[N("elec"),N("puesta")]};
+}
+const snap=t=>clone({rev:t.rev,ts:Date.now(),title:t.title,titleSrc:t.titleSrc,blocks:t.blocks});
+
+/* ---------- almacenamiento ---------- */
+let db,saveT,stale=false;
+const bc="BroadcastChannel"in window?new BroadcastChannel("taller-manuales"):null;
+function openDb(){return new Promise((ok,no)=>{const r=indexedDB.open("taller-manuales",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+function idb(mode,fn){return new Promise((ok,no)=>{const tx=db.transaction("kv",mode),q=fn(tx.objectStore("kv"));tx.oncomplete=()=>ok(q.result);tx.onerror=tx.onabort=()=>no(tx.error)})}
+function save(){if(stale)return;$("#saved").textContent=_("Guardando…");clearTimeout(saveT);saveT=setTimeout(flush,350)}
+async function flush(){clearTimeout(saveT);saveT=null;if(stale)return;try{if(!db)throw 0;await idb("readwrite",s=>s.put(S,"state"));$("#saved").textContent=_("Guardado en este navegador");bc?.postMessage(1)}catch{$("#saved").textContent=`⚠ ${_("No se pudo guardar: exporta una copia en Ajustes")}`}}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&saveT)flush()});
+if(bc)bc.onmessage=()=>{stale=true;clearTimeout(saveT);dialog(`<h2>${_("Proyecto modificado en otra pestaña")}</h2><p>${_("Recarga para trabajar con la versión más reciente.")}</p><div class="end"><button class="pri" type="button" data-act="reload">${_("Recargar")}</button></div>`)};
+let undoS=null,toastT;
+function mark(){undoS=clone(S)}
+function toast(m,undo){const t=$("#toast");t.innerHTML=`<span>${esc(m)}</span>${undo?`<button data-act="undo">${_("Deshacer")}</button>`:""}`;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,undo?9000:3500)}
+
+/* ---------- consultas ---------- */
+const src=()=>S.settings.src;
+const M=()=>S.manuals[ui.mid];
+const tx=(o,l)=>o?.[l]||o?.[src()]||"";
+function find(nodes,id,parent=null){for(let i=0;i<nodes.length;i++){if(nodes[i].id===id)return{arr:nodes,i,node:nodes[i],parent};const r=find(nodes[i].children,id,nodes[i]);if(r)return r}return null}
+function walk(nodes,fn,d=0){for(const n of nodes){fn(n,d);walk(n.children,fn,d+1)}}
+function curTopic(){if(ui.view==="topics")return S.topics[ui.tid];const r=M()&&find(M().nodes,ui.nid);return r&&S.topics[r.node.topicId]}
+const usedIn=id=>Object.values(S.manuals).filter(m=>{let u=false;walk(m.nodes,n=>{if(n.topicId===id)u=true});return u});
+const applies=(x,pid)=>!pid||!x.products?.length||x.products.includes(pid);
+const version=(t,rel)=>!rel||t.status==="released"?t:t.history.at(-1);
+const hasText=b=>FIELDS[b.type].some(k=>k==="rows"?b.f[src()].rows.flat().some(Boolean):b.f[src()][k]);
+function trState(b,l){if(l===src()||!hasText(b))return"ok";const f=b.f[l],s=b.f[src()];
+ const miss=!f||FIELDS[b.type].some(k=>k==="rows"?s.rows.some((r,i)=>r.some((c,j)=>c&&!f.rows?.[i]?.[j])):s[k]&&!f[k]);
+ return miss?"missing":b.src[l]!==JSON.stringify(s)?"stale":"ok"}
+function titleState(t,l){return l===src()?"ok":!t.title[l]?"missing":t.titleSrc[l]!==t.title[src()]?"stale":"ok"}
+function fields(b,l){const s=b.f[src()],f=b.f[l]||{},o={};for(const k of FIELDS[b.type])o[k]=k==="rows"?s.rows.map((r,i)=>r.map((c,j)=>f.rows?.[i]?.[j]||c)):f[k]||s[k]||"";return o}
+function varVal(key,pid){const v=S.vars.find(v=>v.key===key);return v?(v.v[pid]||v.def||null):null}
+function plan(m,pid,rel){const out=[];(function go(ns,pre){let i=0;for(const n of ns){if(!applies(n,pid))continue;const t=S.topics[n.topicId],v=t&&version(t,rel);if(!v)continue;const num=pre+(++i);out.push({node:n,num,depth:num.split(".").length,t,v});go(n.children,num+".")}})(m.nodes,"");return out}
+
+/* ---------- salida ---------- */
+const DOC=c=>`
+.doc{font:10.5pt/1.5 Arial,Helvetica,sans-serif;color:#1a1a1a;overflow-wrap:break-word}.doc *{box-sizing:border-box}
+.doc h1,.doc h2,.doc h3,.doc h4{line-height:1.25;break-after:avoid;margin:1.5em 0 .5em}.doc h1{font-size:18pt;border-bottom:2px solid ${c};padding-bottom:5px}.doc h2{font-size:14pt}.doc h3,.doc h4{font-size:11.5pt}
+.doc .num{color:${c};margin-right:.6em}.doc p{margin:.5em 0}.doc ol,.doc ul{padding-left:1.7em;margin:.5em 0}.doc li{margin:.35em 0;break-inside:avoid}.doc .res{display:block;color:#444;margin-top:.2em}.doc .res:before{content:"⇒ "}
+.doc a{color:${c};text-decoration:none}
+.doc .w{border:1.5px solid #222;margin:1em 0;break-inside:avoid}.doc .w .s{font-weight:700;font-size:12pt;padding:5px 10px;display:flex;gap:9px;align-items:center}.doc .w .c{padding:8px 12px}.doc .w svg{width:30px;height:27px;flex:none}
+.doc .danger .s{background:#c8102e;color:#fff}.doc .warning .s{background:#ff8200;color:#000}.doc .caution .s{background:#ffd100;color:#000}.doc .notice .s{background:#0057b8;color:#fff}
+.doc .note{border-left:3px solid ${c};background:#f2f4f5;padding:7px 12px;margin:1em 0;break-inside:avoid}
+.doc figure{margin:1em 0;break-inside:avoid}.doc figure img{display:block;max-width:100%;max-height:200mm}.doc figcaption{font-size:9pt;color:#444;margin-top:5px}
+.doc table{border-collapse:collapse;width:100%;margin:1em 0;font-size:10pt}.doc td,.doc th{border:1px solid #aaa;padding:5px 8px;text-align:left;vertical-align:top}.doc th{background:#eceff0}.doc tr{break-inside:avoid}.doc thead{display:table-header-group}
+.doc .cover{min-height:235mm;display:flex;flex-direction:column;break-after:page}.doc .cover img{max-height:22mm;max-width:70mm;align-self:flex-start}.doc .cover .tt{margin:auto 0;border-left:7px solid ${c};padding-left:22px}.doc .cover .tt b{display:block;font-size:31pt;line-height:1.15}.doc .cover .tt span{font-size:16pt;color:#444}.doc .cover dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 18px;margin:0}.doc .cover dd{margin:0}.doc .cover dt{color:#555}
+.doc nav{break-after:page}.doc nav a{display:flex;color:inherit;padding:3px 0}.doc .tocT{font-size:18pt;font-weight:700;margin-bottom:10px}
+.doc mark{background:#ffd9d6;color:#8c1c14}.doc .untr{background:#fff3d6}`;
+const PV=`:host{display:block}.doc{background:#fff;padding:26px 30px;box-shadow:0 1px 5px #0003;max-width:800px;margin:auto}.doc .cover{min-height:420px;margin-bottom:26px;border-bottom:1px dashed #bbb;padding-bottom:22px}.doc nav{border-bottom:1px dashed #bbb;padding-bottom:20px}.doc>:first-child{margin-top:0}.doc section.sel{outline:2px solid #0a647055;outline-offset:8px}`;
+function sym(k){const g={general:'<path d="M20 12v12" stroke="#000" stroke-width="4"/><circle cx="20" cy="29.500" r="2.300"/>',electric:'<path d="M23 9l-8 13h5l-3 10 9-13h-5z"/>',hot:'<path d="M14 18q3 3 0 6M20 15q3 4.500 0 9M26 18q3 3 0 6M11 29h18" fill="none" stroke="#000" stroke-width="2.200"/>'}[k]||"";return`<svg viewBox="0 0 40 36" aria-hidden="true"><path d="M20 2L38.500 34h-37z" fill="#ffd100" stroke="#000" stroke-width="2.500" stroke-linejoin="round"/>${g}</svg>`}
+function inl(s,c){return esc(s).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\*(.+?)\*/g,"<em>$1</em>")
+ .replace(/\{\{\s*([^{}]+?)\s*\}\}/g,(m,k)=>{const v=varVal(k,c.pid);return v===null?`<mark>${m}</mark>`:esc(v)})
+ .replace(/\[\[([\w-]+)\]\]/g,(m,id)=>{const p=c.plan.find(p=>p.node.topicId===id),t=S.topics[id];if(!t)return`<mark>[[?]]</mark>`;const[q,z]=/es|fr|it|pt/.test(c.lang)?"«»":"“”",title=q+esc(tx(p?p.v.title:t.title,c.lang))+z;return p?`<a href="#n-${esc(p.node.id)}">${c.o.see} ${p.num} ${title}</a>`:c.preview?`<mark>${c.o.see} ${title}</mark>`:`${title}`})}
+const lines=s=>String(s||"").split("\n").map(x=>x.trim()).filter(Boolean);
+function block(b,c){if(!applies(b,c.pid))return"";const f=fields(b,c.lang),o=c.o,u=c.preview&&trState(b,c.lang)!=="ok"?" untr":"",I=s=>inl(s,c);let h="";
+ switch(b.type){
+ case"p":h=f.text.split(/\n\s*\n/).filter(x=>x.trim()).map(x=>`<p>${I(x).replace(/\n/g,"<br>")}</p>`).join("");break;
+ case"h":h=`<h4>${I(f.text)}</h4>`;break;
+ case"list":h=`<ul>${lines(f.text).map(x=>`<li>${I(x)}</li>`).join("")}</ul>`;break;
+ case"steps":{const a=[];for(const x of lines(f.text))if(x[0]===">"&&a.length)a.at(-1).r.push(x.slice(1).trim());else a.push({t:x.replace(/^>\s*/,""),r:[]});h=`<ol>${a.map(x=>`<li>${I(x.t)}${x.r.map(r=>`<span class="res">${I(r)}</span>`).join("")}</li>`).join("")}</ol>`;break}
+ case"note":h=`<div class="note"><strong>${o.note}:</strong> ${I(f.text).replace(/\n/g,"<br>")}</div>`;break;
+ case"warn":{const lv=LEVELS[b.level]?b.level:"warning";h=`<div class="w ${lv}"><div class="s">${lv==="notice"?"":sym(b.sym)}${o[lv]}</div><div class="c"><strong>${I(f.hazard)}</strong><p>${I(f.consequence)}</p><ul>${lines(f.measures).map(x=>`<li>${I(x)}</li>`).join("")}</ul></div></div>`;break}
+ case"img":{const m=S.media[b.media];h=`<figure>${m?`<img src="${esc(m.data)}" alt="${esc(f.caption||m.name)}" style="width:${+b.width||80}%">`:c.preview?`<mark>${_("Falta la imagen")}</mark>`:""}${f.caption?`<figcaption>${o.fig} ${++c.fig}: ${I(f.caption)}</figcaption>`:""}</figure>`;break}
+ case"table":{const[r0,...r]=f.rows;h=`<table><thead><tr>${r0.map(x=>`<th>${I(x)}</th>`).join("")}</tr></thead><tbody>${r.map(q=>`<tr>${q.map(x=>`<td>${I(x)}</td>`).join("")}</tr>`).join("")}</tbody></table>`}}
+ return u?`<div class="untr">${h}</div>`:h}
+function ctx(m,lang,pid,rel,preview){return{lang,pid,preview,o:OUT[lang]||OUT.en,fig:0,plan:m?plan(m,pid,rel):[]}}
+const sec=(p,c,sel)=>{const h=Math.min(p.depth,3);return`<section id="n-${esc(p.node.id)}" data-n="${esc(p.node.id)}"${sel?' class="sel"':""}><h${h}><span class="num">${p.num}</span>${inl(tx(p.v.title,c.lang),c)}</h${h}>${p.v.blocks.map(b=>block(b,c)).join("")}</section>`};
+function manualHtml(m,c,sel){const st=S.settings,logo=S.media[st.logo],pr=S.products.find(p=>p.id===c.pid),o=c.o;
+ return`<div class="cover">${logo?`<img src="${esc(logo.data)}" alt="${esc(st.company)}">`:`<strong>${esc(st.company)}</strong>`}<div class="tt"><b>${esc(tx(m.title,c.lang))}</b><span>${esc(tx(m.subtitle,c.lang))}</span></div><dl>${pr?`<dt>${o.prod}</dt><dd>${esc(pr.name)}</dd>`:""}<dt>${o.doc}</dt><dd>${esc(m.docNo)} · ${esc(m.edition)}</dd><dt>${o.date}</dt><dd>${esc(m.date)}</dd></dl></div><nav><div class="tocT">${o.toc}</div>${c.plan.map(p=>`<a href="#n-${esc(p.node.id)}" style="padding-left:${(p.depth-1)*20}px"><span class="num">${p.num}</span>${inl(tx(p.v.title,c.lang),c)}</a>`).join("")}</nav>${c.plan.map(p=>sec(p,c,p.node.id===sel)).join("")}`}
+const color=()=>/^#[0-9a-f]{6}$/i.test(S.settings.color)?S.settings.color:"#0a6470";
+function fullDoc(m,o){const c=ctx(m,o.lang,o.pid,o.rel,false),safe=s=>String(s||"").replace(/["\\\n<>]/g,"");
+ return`<!DOCTYPE html><html lang="${esc(o.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(tx(m.title,o.lang))}</title><style>${DOC(color())}
+@page{size:A4;margin:20mm 18mm 22mm;@bottom-left{content:"${safe(m.docNo)} · ${safe(m.edition)}";font:8pt Arial;color:#555}@bottom-right{content:counter(page);font:8pt Arial;color:#555}}@page:first{@bottom-left{content:""}@bottom-right{content:""}}
+body{margin:0}@media print{.doc{-webkit-print-color-adjust:exact;print-color-adjust:exact}}@media screen{body{padding:28px 20px}.doc{max-width:820px;margin:auto}.doc .cover{min-height:70vh}}</style></head><body><div class="doc">${manualHtml(m,c)}</div></body></html>`}
+function checks(m,o){const out=[],pl=plan(m,o.pid,o.rel),add=(n,lv,msg)=>out.push({n:n?.id,lv,msg});
+ const seen=new Set(pl.map(p=>p.node.id));
+ if(o.lang!==src()&&!m.title[o.lang])add(null,"warn",_("El título del manual no está traducido"));
+ if(!pl.length)add(null,"bad",_("El manual no tiene contenido para esta selección"));
+ if(o.rel)(function go(ns){for(const n of ns){if(!applies(n,o.pid))continue;if(!seen.has(n.id))add(n,"bad",`${_("«")}${tx(S.topics[n.topicId]?.title,src())}${_("»")}: ${_("sin versión liberada; no se publicará, ni sus submódulos")}`);else go(n.children)}})(m.nodes);
+ for(const p of pl){const T=`${p.num} ${tx(p.v.title,o.lang)}: `,bs=p.v.blocks.filter(b=>applies(b,o.pid));
+  if(!o.rel&&p.t.status!=="released")add(p.node,"warn",T+`${_("módulo sin liberar")} (`+STAT[p.t.status].toLowerCase()+")");
+  if(!bs.length&&!p.node.children.length)add(p.node,"warn",T+_("está vacío"));
+  const ts=titleState(p.v,o.lang);let mi=+(ts==="missing"),sta=+(ts==="stale");const vs=new Set;let refs=false;
+  for(const b of bs){const s=trState(b,o.lang);if(s==="missing")mi++;if(s==="stale")sta++;
+   if(b.type==="img"&&!S.media[b.media])add(p.node,"bad",T+_("falta una imagen"));
+   if(b.type==="warn"&&FIELDS.warn.some(k=>!b.f[src()][k]))add(p.node,"bad",T+_("advertencia incompleta (peligro, consecuencia y medidas)"));
+   const all=Object.values(fields(b,o.lang)).flat(2).join("\n");
+   for(const x of all.matchAll(/\{\{\s*([^{}]+?)\s*\}\}/g))if(varVal(x[1],o.pid)===null)vs.add(x[1]);
+   for(const x of all.matchAll(/\[\[([\w-]+)\]\]/g))if(!pl.some(q=>q.node.topicId===x[1]))refs=true}
+  if(mi)add(p.node,"bad",T+`${mi} ${_("elemento(s) sin traducir; saldrán en")} ${LANGS[src()]}`);
+  if(sta)add(p.node,"warn",T+`${sta} ${_("traducción(es) desactualizada(s)")}`);
+  if(vs.size)add(p.node,"bad",T+`${_("variable sin valor:")} `+[...vs].join(", "));
+  if(refs)add(p.node,"bad",T+_("referencia a un módulo que no está en esta publicación"))}
+ return out}
+
+/* ---------- interfaz ---------- */
+const opts=(o,v)=>o.map(([k,n])=>`<option value="${esc(k)}"${k===v?" selected":""}>${esc(n)}</option>`).join("");
+const btn=(act,t,x="",cls="")=>`<button type="button" data-act="${act}" class="${cls}" ${x}>${t}</button>`;
+function render(){
+ $("#app").textContent=document.title=_("Taller de Manuales");document.documentElement.lang=$("#uil").value=uiL;
+ const a=document.activeElement,key=a?.dataset?.act&&[a.dataset.act,a.dataset.id],sc=[".ptree",".pedit",".page"].map(s=>$(s)?.scrollTop);
+ if(!S.manuals[ui.mid])ui.mid=Object.keys(S.manuals)[0]||null;
+ if(M()&&!find(M().nodes,ui.nid))ui.nid=M().nodes[0]?.id||null;
+ if(!S.topics[ui.tid])ui.tid=Object.keys(S.topics)[0]||null;
+ if(!S.settings.langs.includes(ui.lang))ui.lang=src();
+ if(!S.products.some(p=>p.id===ui.pid))ui.pid="";
+ $("#nav").innerHTML=[["manuals",_("Manuales")],["topics",_("Módulos")],["media",_("Imágenes")],["data",_("Productos y variables")],["settings",_("Ajustes")]].map(([k,n])=>`<button data-act="view" data-id="${k}" aria-current="${ui.view===k}">${n}</button>`).join("");
+ const w=ui.view==="manuals"||ui.view==="topics",el=$("#main");el.className=w?"w":"";
+ if(w){el.innerHTML=`<div id="panes">${[["tree",ui.view==="manuals"?_("Estructura"):_("Biblioteca")],["edit",_("Editar")],["prev",_("Vista previa")]].map(([k,n])=>`<button data-act="pane" data-id="${k}" aria-pressed="${ui.pane===k}">${n}</button>`).join("")}</div><div class="work" data-p="${ui.pane}"><div class="pane ptree">${ui.view==="manuals"?treeHtml():libHtml()}</div><div class="pane pedit">${editHtml()}</div><div class="pane prev"><div class="bar"><select data-ch="lang" aria-label="${_("Idioma")}">${opts(S.settings.langs.map(l=>[l,LANGS[l]]),ui.lang)}</select><select data-ch="pid" aria-label="${_("Producto")}">${opts([["",_("Todos los productos")],...S.products.map(p=>[p.id,p.name])],ui.pid)}</select>${ui.view==="manuals"?`<label class="chip"><input type="checkbox" data-ch="full" ${ui.full?"checked":""}>${_("Manual completo")}</label><span class="grow"></span>${btn("publish",_("Publicar…"),M()?"":"disabled","pri")}`:""}</div><div id="pv"><div id="ph"></div></div></div></div>`;
+  $("#ph").attachShadow({mode:"open"}).addEventListener("click",pvClick);preview()}
+ else el.innerHTML=`<div class="page">${{media:mediaHtml,data:dataHtml,settings:setHtml}[ui.view]()}</div>`;
+ [".ptree",".pedit",".page"].forEach((s,i)=>{if($(s)&&sc[i])$(s).scrollTop=sc[i]});
+ if(key){const n=[...document.querySelectorAll(`[data-act="${key[0]}"]`)].find(n=>n.dataset.id===key[1]);n?.focus({preventScroll:true})}
+}
+function preview(){const ph=$("#ph");if(!ph)return;const t=curTopic(),m=ui.view==="manuals"?M():null,c=ctx(m,ui.lang,ui.pid,false,true);let h;
+ if(m&&ui.full)h=manualHtml(m,c,ui.nid);
+ else if(t){const p=c.plan.find(p=>p.node.id===ui.nid);h=m&&p?sec(p,c):m?`<p><mark>${_("Este módulo no se incluye para el producto elegido.")}</mark></p>`:`<h1>${inl(tx(t.title,ui.lang),c)}</h1>${t.blocks.map(b=>block(b,c)).join("")}`}
+ else h=`<p>${_("Aquí aparecerá la vista previa.")}</p>`;
+ ph.shadowRoot.innerHTML=`<style>${DOC(color())}${PV}</style><div class="doc">${h}</div>`}
+function pvClick(e){const a=e.target.closest("a");if(a){e.preventDefault();const id=a.getAttribute("href").slice(1),s=e.currentTarget.getElementById(id);if(s)s.scrollIntoView({behavior:"smooth"});else{ui.nid=id.slice(2);render()}return}
+ const s=e.target.closest("section");if(s&&ui.full&&s.dataset.n!==ui.nid){const y=$("#pv").scrollTop;ui.nid=s.dataset.n;render();$("#pv").scrollTop=y}}
+function treeHtml(){const m=M();if(!m)return`<div class="empty"><p>${_("Todavía no hay manuales.")}</p>${btn("newManual",_("Crear manual"),"","pri")}</div>`;
+ let rows="";(function go(ns,pre,d){ns.forEach((n,i)=>{const t=S.topics[n.topicId],num=pre+(i+1);rows+=`<li><button class="tr ${n.id===ui.nid?"on":""}" draggable="true" data-act="node" data-id="${esc(n.id)}" style="padding-left:${12+d*18}px"><span class="dot ${esc(t?.status)}" title="${STAT[t?.status]||""}"></span><span class="n">${num}</span><span class="t">${esc(tx(t?.title,ui.lang))}</span>${n.products.length?`<span class="flag">${n.products.length} prod.</span>`:""}</button></li>`;go(n.children,num+".",d+1)})})(m.nodes,"",0);
+ const r=find(m.nodes,ui.nid),x=ok=>ok?"":"disabled";
+ return`<div class="bar"><select class="grow" data-ch="mid" aria-label="Manual">${opts(Object.values(S.manuals).map(m=>[m.id,tx(m.title,src())]),m.id)}</select>${btn("newManual","+",`title="${_("Nuevo manual")}" aria-label="${_("Nuevo manual")}"`)}${btn("editManual",_("Datos"),`title="${_("Portada y datos del manual")}"`)}</div><div class="bar" style="position:static">${btn("addNew",_("+ Nuevo"))}${btn("addOld",_("+ Reutilizar"))}<span class="grow"></span>${btn("up","↑",`title="${_("Subir")}" aria-label="${_("Subir")}" ${x(r&&r.i)}`,"ic")}${btn("down","↓",`title="${_("Bajar")}" aria-label="${_("Bajar")}" ${x(r&&r.i<r.arr.length-1)}`,"ic")}${btn("out","←",`title="${_("Subir de nivel")}" aria-label="${_("Subir de nivel")}" ${x(r?.parent)}`,"ic")}${btn("in","→",`title="${_("Anidar")}" aria-label="${_("Anidar")}" ${x(r&&r.i)}`,"ic")}${btn("unlink","✕",`title="${_("Quitar del manual")}" aria-label="${_("Quitar del manual")}" ${x(r)}`,"ic del")}</div>${rows?`<ul class="tree">${rows}</ul>`:`<div class="empty">${_("Añade un módulo nuevo o reutiliza uno de la biblioteca.")}</div>`}`}
+function libRows(q,cur,act){q=q.toLowerCase();const g={};for(const t of Object.values(S.topics))if(!q||(JSON.stringify(t.title)+t.folder+JSON.stringify(t.blocks.map(b=>b.f))).toLowerCase().includes(q))(g[t.folder||"General"]??=[]).push(t);
+ return Object.keys(g).sort().map(f=>`<div class="fold">${esc(f)}</div>`+g[f].map(t=>{const n=usedIn(t.id).length;return`<button type="button" class="tr ${t.id===cur?"on":""}" data-act="${act}" data-id="${esc(t.id)}"><span class="dot ${esc(t.status)}" title="${STAT[t.status]}"></span><span class="t">${esc(tx(t.title,src()))}</span><span class="mut small">${n?`${n} ${n===1?_("manual"):_("manuales")}`:_("sin usar")}</span></button>`}).join("")).join("")||`<div class="empty">${_("No hay módulos que mostrar.")}</div>`}
+function libHtml(){return`<div class="bar"><input class="grow" type="search" data-q="lib" placeholder="${_("Buscar en los módulos")}" aria-label="${_("Buscar")}" value="${esc(ui.q)}">${btn("addNew",_("+ Nuevo"))}</div><div id="lib">${libRows(ui.q,ui.tid,"topic")}</div>`}
+const prodChips=(x,kind,id,dis)=>S.products.length?`<div class="chips"><span class="mut">${_("Válido para:")}</span>${S.products.map(p=>`<label class="chip"><input type="checkbox" data-prod="${kind}" data-id="${esc(id)}" value="${esc(p.id)}" ${x.products.includes(p.id)?"checked":""} ${dis?"disabled":""}>${esc(p.name)}</label>`).join("")}${x.products.length?"":`<span class="mut">${_("(sin marcar: todos)")}</span>`}</div>`:"";
+function editHtml(){const t=curTopic();if(!t)return`<div class="empty">${_("Selecciona o crea un módulo para editarlo.")}</div>`;
+ const l=ui.lang,S0=src(),tr=l!==S0,lock=t.status==="released",us=usedIn(t.id),r=ui.view==="manuals"&&find(M().nodes,ui.nid),ts=titleState(t,l);
+ return`<div class="bar"><span class="dot ${esc(t.status)}"></span><strong>${STAT[t.status]}</strong><span class="mut">${_("versión")} ${t.rev}</span><span class="grow"></span>${t.status==="draft"?btn("review",_("Enviar a revisión")):t.status==="review"?btn("draft",_("Volver a borrador"))+btn("release",_("Liberar"),"","pri"):btn("newRev",_("Nueva versión"),"","pri")}${btn("history",_("Historial"),t.history.length?"":"disabled")}</div>
+ <div class="ed">${lock?`<div class="msg">${_("Este módulo está liberado y bloqueado. Crea una nueva versión para modificarlo.")}</div>`:""}${us.length>1?`<div class="msg">${_("Los cambios se aplicarán en")} ${us.length} ${_("manuales:")} ${us.map(m=>esc(tx(m.title,S0))).join(", ")}.</div>`:""}${tr?`<div class="msg">${_("Estás traduciendo al")} ${LANGS[l]}. ${_("La estructura se edita en")} ${LANGS[S0]}.</div>`:""}
+ <fieldset ${lock?"disabled":""}>${tr?`<div class="src">${esc(t.title[S0])}</div>`:""}<input class="title" data-tt aria-label="${_("Título del módulo")}" placeholder="${_("Título del módulo")}" value="${esc(t.title[l])}"><div class="row" style="margin-top:8px"><label class="grow">${_("Carpeta")}<input data-folder list="folders" value="${esc(t.folder)}"></label><datalist id="folders">${[...new Set(Object.values(S.topics).map(t=>t.folder))].map(f=>`<option value="${esc(f)}">`).join("")}</datalist><label class="grow">${_("Insertar variable")}<select data-ins="var"><option value="">${_("Elegir…")}</option>${S.vars.map(v=>`<option value="${esc(v.key)}">${esc(v.key)} – ${esc(v.desc)}</option>`).join("")}</select></label><label class="grow">${_("Insertar referencia")}<select data-ins="ref"><option value="">${_("Elegir…")}</option>${Object.values(S.topics).filter(x=>x!==t).map(x=>`<option value="${esc(x.id)}">${esc(tx(x.title,S0))}</option>`).join("")}</select></label></div>${tr&&ts==="stale"?`<p style="margin-top:6px"><span class="flag">${_("Título desactualizado")}</span> ${btn("okTitle",_("Sigue siendo válido"))}</p>`:""}</fieldset>
+ ${r?`<div style="margin-top:10px">${prodChips(r.node,"node",r.node.id)}</div>`:""}
+ <fieldset ${lock?"disabled":""}>${t.blocks.map((b,i)=>blkHtml(b,i,t,l,tr)).join("")}${tr?"":`<div class="add"><span class="mut">${_("Añadir:")}</span>${Object.entries(TYPES).map(([k,n])=>btn("addB",n,`data-id="${k}"`)).join("")}</div>`}</fieldset>
+ <p class="small mut" style="margin-top:14px">${_("Formato: **negrita**, *cursiva*. En los pasos, cada línea es un paso y las que empiezan por «>» son su resultado.")}</p>
+ <div class="row" style="margin-top:14px">${btn("dupT",_("Duplicar módulo"))}${btn("delT",_("Eliminar módulo"),us.length?`disabled title="${_("Está en uso en:")} ${esc(us.map(m=>tx(m.title,S0)).join(", "))}"`:"","del")}${us.length?`<span class="small mut">${_("Para eliminarlo, quítalo antes de los manuales.")}</span>`:""}</div></div>`}
+function blkHtml(b,i,t,l,tr){const s=b.f[src()],f=b.f[l]||{},id=esc(b.id),st=trState(b,l);
+ const fld=(k,lab,ph="")=>`<label>${lab}${tr&&s[k]?`<span class="src" style="display:block;margin:3px 0">${esc(s[k])}</span>`:""}${b.type==="h"||b.type==="img"?`<input data-b="${id}" data-k="${k}" value="${esc(f[k])}">`:`<textarea data-b="${id}" data-k="${k}" placeholder="${ph}">${esc(f[k])}</textarea>`}</label>`;
+ let x="";
+ if(b.type==="warn")x=`${tr?"":`<div class="f2" style="margin:0"><label>${_("Nivel")}<select data-bp="level" data-b="${id}">${opts(Object.entries(LEVELS),b.level)}</select></label><label>${_("Símbolo")}<select data-bp="sym" data-b="${id}">${opts([["general",_("Peligro general")],["electric",_("Electricidad")],["hot",_("Superficie caliente")]],b.sym)}</select></label></div>`}${fld("hazard",_("Tipo y fuente del peligro"))}${fld("consequence",_("Consecuencias"))}${fld("measures",_("Medidas para evitarlo (una por línea)"))}`;
+ else if(b.type==="img")x=`${tr?"":`<div class="row"><label class="grow">${_("Imagen")}<select data-bp="media" data-b="${id}">${opts([["",_("Elegir…")],...Object.values(S.media).map(m=>[m.id,m.name])],b.media||"")}</select></label><label style="width:90px">${_("Ancho %")}<input type="number" min="10" max="100" data-bp="width" data-b="${id}" value="${+b.width}"></label>${btn("upB",_("Subir…"),`data-id="${id}"`)}</div>`}${fld("caption",_("Pie de imagen"))}`;
+ else if(b.type==="table")x=`<div class="tw"><table class="grid">${s.rows.map((r,y)=>`<tr>${r.map((c,z)=>`<td>${tr&&c?`<div class="src">${esc(c)}</div>`:""}<input data-b="${id}" data-r="${y}" data-c="${z}" aria-label="${_("Fila")} ${y+1}, ${_("columna")} ${z+1}" value="${esc(f.rows?.[y]?.[z])}" ${y?"":'style="font-weight:600"'}></td>`).join("")}</tr>`).join("")}</table></div>${tr?"":`<div class="row">${btn("rowA",`+ ${_("Fila")}`,`data-id="${id}"`)}${btn("rowD",`− ${_("Fila")}`,`data-id="${id}" ${s.rows.length<2?"disabled":""}`)}${btn("colA",`+ ${_("Columna")}`,`data-id="${id}"`)}${btn("colD",`− ${_("Columna")}`,`data-id="${id}" ${s.rows[0].length<2?"disabled":""}`)}</div>`}`;
+ else x=fld("text",{p:_("Texto"),h:_("Subtítulo"),steps:_("Un paso por línea"),list:_("Un elemento por línea"),note:_("Texto de la nota")}[b.type]);
+ return`<div class="blk ${b.type==="warn"?esc(b.level):""}"><div class="hd"><strong>${TYPES[b.type]}</strong><span class="flagbox" data-fl="${id}">${flag(st)}</span>${tr&&st==="stale"?btn("okB",_("Sigue siendo válido"),`data-id="${id}"`):""}<span class="grow"></span>${tr?"":btn("bUp","↑",`data-id="${id}" title="${_("Subir")}" aria-label="${_("Subir bloque")}" ${i?"":"disabled"}`,"ic")+btn("bDn","↓",`data-id="${id}" title="${_("Bajar")}" aria-label="${_("Bajar bloque")}" ${i<t.blocks.length-1?"":"disabled"}`,"ic")+btn("bDel","✕",`data-id="${id}" title="${_("Eliminar")}" aria-label="${_("Eliminar bloque")}"`,"ic del")}</div><div class="bd">${x}${tr?"":prodChips(b,"block",b.id)}</div></div>`}
+const flag=s=>s==="missing"?`<span class="flag bad">${_("Sin traducir")}</span>`:s==="stale"?`<span class="flag">${_("Desactualizada")}</span>`:"";
+function mediaHtml(){const a=Object.values(S.media);return`<section><div class="row"><h2 class="grow">${_("Imágenes")}</h2>${btn("upM",_("Subir imágenes…"),"","pri")}</div>${a.length?`<div class="media">${a.map(m=>{const n=mediaUse(m.id);return`<figure><img src="${esc(m.data)}" alt=""><figcaption><input data-mn="${esc(m.id)}" value="${esc(m.name)}" aria-label="${_("Nombre")}"><div class="row"><span class="mut small grow">${n?`${_("En uso:")} ${n}`:_("Sin usar")}</span>${btn("repM",_("Reemplazar"),`data-id="${esc(m.id)}"`)}${btn("delM","✕",`data-id="${esc(m.id)}" aria-label="${_("Eliminar")}" ${n?`disabled title="${_("Está en uso")}"`:`title="${_("Eliminar")}"`}`,"ic del")}</div></figcaption></figure>`}).join("")}</div>`:`<div class="empty">${_("Sube fotos, dibujos o tu logotipo. Al reemplazar una imagen, se actualiza en todos los manuales.")}</div>`}</section>`}
+const mediaUse=id=>(S.settings.logo===id?1:0)+Object.values(S.topics).filter(t=>t.blocks.some(b=>b.media===id)||t.history.some(h=>h.blocks.some(b=>b.media===id))).length;
+function dataHtml(){const P=S.products;return`<section><div class="row"><h2 class="grow">${_("Productos")}</h2>${btn("addP",`+ ${_("Producto")}`)}</div><p class="mut">${_("Cada producto es una variante: filtra los bloques marcados para él y aplica sus valores de variables.")}</p><div class="f2">${P.map(p=>`<div class="row" style="flex-wrap:nowrap"><input data-pn="${esc(p.id)}" value="${esc(p.name)}" aria-label="${_("Nombre del producto")}">${btn("delP","✕",`data-id="${esc(p.id)}" aria-label="${_("Eliminar producto")}"`,"ic del")}</div>`).join("")||`<span class="mut">${_("Sin productos.")}</span>`}</div></section>
+ <section><div class="row"><h2 class="grow">${_("Variables")}</h2>${btn("addV",`+ ${_("Variable")}`)}</div><p class="mut">${_("En los textos se escriben como {{nombre}}. Si un producto no tiene valor propio, se usa el valor general.")}</p><div class="tw" style="margin-top:10px"><table class="grid"><tr><th>${_("Nombre")}</th><th>${_("Descripción")}</th><th>${_("Valor general")}</th>${P.map(p=>`<th>${esc(p.name)}</th>`).join("")}<th></th></tr>${S.vars.map(v=>{const i=esc(v.id);return`<tr><td><input data-v="${i}" data-vk="key" value="${esc(v.key)}" aria-label="${_("Nombre")}"></td><td><input data-v="${i}" data-vk="desc" value="${esc(v.desc)}" aria-label="${_("Descripción")}"></td><td><input data-v="${i}" data-vk="def" value="${esc(v.def)}" aria-label="${_("Valor general")}"></td>${P.map(p=>`<td><input data-v="${i}" data-vp="${esc(p.id)}" value="${esc(v.v[p.id])}" placeholder="${esc(v.def)}" aria-label="${_("Valor para")} ${esc(p.name)}"></td>`).join("")}<td style="min-width:0">${btn("delV","✕",`data-id="${i}" aria-label="${_("Eliminar variable")}"`,"ic del")}</td></tr>`}).join("")}</table></div></section>`}
+function setHtml(){const s=S.settings;return`<section><h2>${_("Diseño de las publicaciones")}</h2><div class="f2"><label>${_("Empresa")}<input data-set="company" value="${esc(s.company)}"></label><label>${_("Logotipo")}<select data-set="logo">${opts([["",_("Sin logotipo")],...Object.values(S.media).map(m=>[m.id,m.name])],s.logo||"")}</select></label><label>${_("Color principal")}<br><input type="color" data-set="color" value="${color()}"></label></div></section>
+ <section><h2>${_("Idiomas")}</h2><p class="mut">${_("Idioma de origen:")} ${LANGS[s.src]}. ${_("Al quitar un idioma no se borran sus traducciones.")}</p><div class="chips" style="margin-top:10px;gap:16px">${Object.entries(LANGS).map(([k,n])=>`<label class="chip"><input type="checkbox" data-lg="${k}" ${s.langs.includes(k)?"checked":""} ${k===s.src?"disabled":""}>${n}</label>`).join("")}</div></section>
+ <section><h2>${_("Copia de seguridad")}</h2><p class="mut">${_("El proyecto se guarda solo en este navegador. Exporta copias con frecuencia, sobre todo antes de borrar datos de navegación o cambiar de equipo.")}</p><div class="row" style="margin-top:12px">${btn("export",_("Exportar proyecto"),"","pri")}${btn("import",_("Importar proyecto…"))}${btn("blank",_("Empezar proyecto vacío…"),"","del")}</div></section>`}
+
+/* ---------- diálogos ---------- */
+let onSubmit=null;const dlg=$("#dlg");
+function dialog(h,fn){onSubmit=fn||null;dlg.innerHTML=`<form method="dialog">${h}</form>`;if(!dlg.open)dlg.showModal()}
+const endB=t=>`<div class="end">${btn("close",_("Cancelar"))}<button class="pri">${t}</button></div>`;
+dlg.addEventListener("submit",e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const f=onSubmit;if(f){dlg.close();f(d)}});
+dlg.addEventListener("cancel",e=>{if(stale)e.preventDefault()});
+function manualDlg(m){const l=ui.lang,g=k=>esc(m?.[k]?.[l]);
+ dialog(`<h2>${m?`${_("Datos del manual")} (${LANGS[l]})`:_("Nuevo manual")}</h2><label>${_("Título")}<input name="title" ${!m||l===src()?"required":""} value="${g("title")}" placeholder="${esc(m?.title[src()])}"></label><label>${_("Subtítulo")}<input name="subtitle" value="${g("subtitle")}" placeholder="${esc(m?.subtitle[src()])}"></label><div class="f2" style="margin:0"><label>${_("N.º de documento")}<input name="docNo" value="${esc(m?.docNo)}"></label><label>${_("Edición")}<input name="edition" value="${esc(m?.edition||"1.0")}"></label><label>${_("Fecha")}<input type="date" name="date" value="${esc(m?.date||new Date().toLocaleDateString("sv"))}"></label></div>${m?`<div class="row">${btn("dupM",_("Duplicar manual"))}${btn("delMan",_("Eliminar manual"),"","del")}</div>`:""}${endB(m?_("Guardar"):_("Crear"))}`,d=>{
+  const k=m?l:src();if(!m){m={id:uid(),title:{},subtitle:{},nodes:[]};S.manuals[m.id]=m;ui.mid=m.id;ui.nid=null}
+  m.title[k]=d.title.trim();m.subtitle[k]=d.subtitle.trim();m.docNo=d.docNo;m.edition=d.edition;m.date=d.date;save();render()})}
+let pub;
+function pubDlg(){const m=M(),c=checks(m,pub),bad=c.filter(x=>x.lv==="bad").length;
+ dialog(`<h2>${_("Publicar")} ${_("«")}${esc(tx(m.title,src()))}${_("»")}</h2><div class="f2" style="margin:0"><label>${_("Idioma")}<select data-pub="lang">${opts(S.settings.langs.map(l=>[l,LANGS[l]]),pub.lang)}</select></label><label>${_("Producto")}<select data-pub="pid">${opts([["",_("Todos los productos")],...S.products.map(p=>[p.id,p.name])],pub.pid)}</select></label></div><label class="chip"><input type="checkbox" data-pub="rel" ${pub.rel?"checked":""}>${_("Usar solo versiones liberadas")}</label><div><h3>${_("Control de calidad")} ${c.length?`<span class="flag ${bad?"bad":""}">${bad} ${_("errores,")} ${c.length-bad} ${_("avisos")}</span>`:`<span class="flag ok">${_("Sin problemas")}</span>`}</h3><ul class="chk">${c.map(x=>`<li><button type="button" data-act="goto" data-id="${esc(x.n)}"><span class="flag ${x.lv==="bad"?"bad":""}">${x.lv==="bad"?_("Error"):_("Aviso")}</span><span>${esc(x.msg)}</span></button></li>`).join("")}</ul></div><p class="small mut">${_("Para el PDF, elige «Guardar como PDF» en la ventana de impresión.")}</p><div class="end">${btn("close",_("Cancelar"))}${btn("pubHtml",_("Descargar HTML"))}${btn("pubPdf",_("Imprimir / PDF"),"","pri")}</div>`)}
+function download(name,data,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+const fname=m=>[m.docNo||tx(m.title,pub.lang),S.products.find(p=>p.id===pub.pid)?.name,pub.lang].filter(Boolean).join("_").replace(/[\\/:*?"<>|\s]+/g,"-");
+function printDoc(m){$("#pf")?.remove();const f=document.createElement("iframe");f.id="pf";f.title=_("Impresión");f.style.cssText="position:fixed;left:-9999px;width:800px;height:1000px;border:0";f.onload=async()=>{await Promise.all([...f.contentDocument.images].map(i=>i.decode().catch(()=>{})));const t=document.title;document.title=fname(m);f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>document.title=t,1000)};f.srcdoc=fullDoc(m,pub);document.body.append(f)}
+
+/* ---------- archivos ---------- */
+function pickFile(accept,multi,fn){const f=$("#file");f.accept=accept;f.multiple=multi;f.value="";f.onchange=()=>fn([...f.files]);f.click()}
+const readAs=(f,how)=>new Promise((ok,no)=>{const r=new FileReader;r.onload=()=>ok(r.result);r.onerror=no;r[how](f)});
+async function imgData(f){if(!f.type.startsWith("image/"))throw new Error("no es una imagen");const d=await readAs(f,"readAsDataURL");if(f.type==="image/svg+xml")return d;const i=new Image;i.src=d;await i.decode();const k=2000/Math.max(i.width,i.height);if(k>=1)return d;const c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);return c.toDataURL(f.type==="image/png"?"image/png":"image/jpeg",.9)}
+async function upload(files,then){let last=null;for(const f of files)try{const id=uid();S.media[id]={id,name:f.name.replace(/\.\w+$/,""),data:await imgData(f)};last=id}catch{toast(`${_("No se pudo leer")} ${_("«")}${f.name}${_("»")}`)}if(last){then?.(last);save();render()}}
+function validState(o){if(!(o&&o.v===1&&o.settings&&LANGS[o.settings.src]&&Array.isArray(o.settings.langs)&&Array.isArray(o.products)&&Array.isArray(o.vars)&&o.topics&&o.manuals&&o.media))return false;
+ const bl=bs=>Array.isArray(bs)&&bs.every(b=>TYPES[b.type]&&b.f?.[o.settings.src]&&b.src&&Array.isArray(b.products)&&(b.type!=="table"||b.f[o.settings.src].rows?.length));
+ return o.settings.langs.every(l=>LANGS[l])&&Object.values(o.topics).every(t=>t.title&&t.titleSrc&&STAT[t.status]&&bl(t.blocks)&&Array.isArray(t.history)&&t.history.every(h=>h.title&&bl(h.blocks)))&&Object.values(o.manuals).every(m=>m.title&&m.subtitle&&(function ok(ns){return Array.isArray(ns)&&ns.every(n=>o.topics[n.topicId]&&Array.isArray(n.products)&&ok(n.children))})(m.nodes))&&Object.values(o.media).every(m=>/^data:image\//.test(m.data))&&o.vars.every(v=>v.v)}
+
+/* ---------- acciones ---------- */
+const blk=id=>curTopic()?.blocks.find(b=>b.id===id);
+function insertNode(topicId){const n={id:uid(),topicId,products:[],children:[]},r=find(M().nodes,ui.nid);if(r)r.arr.splice(r.i+1,0,n);else M().nodes.push(n);ui.nid=n.id}
+function moveB(id,d){const a=curTopic().blocks,i=a.findIndex(b=>b.id===id);[a[i],a[i+d]]=[a[i+d],a[i]]}
+function eachLang(b,fn){for(const l in b.f)if(b.f[l].rows)fn(b.f[l].rows)}
+/* cambia la estructura de la tabla sin invalidar las traducciones vigentes */
+function tableEdit(b,fn){const ok=Object.keys(b.src).filter(l=>trState(b,l)==="ok");fn();for(const l of ok)b.src[l]=JSON.stringify(b.f[src()])}
+const A={
+ view(id){ui.view=id;if(id==="topics"){const t=M()&&find(M().nodes,ui.nid);if(t)ui.tid=t.node.topicId}render()},
+ pane(id){ui.pane=id;render()},node(id){ui.nid=id;ui.pane=ui.pane==="tree"?"edit":ui.pane;render()},topic(id){ui.tid=id;ui.pane=ui.pane==="tree"?"edit":ui.pane;render()},
+ reload(){location.reload()},close(){dlg.close()},
+ undo(){if(undoS){S=undoS;undoS=null;$("#toast").hidden=true;save();render()}},
+ newManual(){manualDlg()},editManual(){manualDlg(M())},
+ delMan(){mark();delete S.manuals[ui.mid];ui.mid=null;dlg.close();save();render();toast(_("Manual eliminado; sus módulos siguen en la biblioteca"),true)},
+ dupM(){const m=clone(M());m.id=uid();m.title[src()]+=` ${_("(copia)")}`;walk(m.nodes,n=>n.id=uid());S.manuals[m.id]=m;ui.mid=m.id;ui.nid=null;dlg.close();save();render();toast(_("Manual duplicado: comparte los mismos módulos"))},
+ addNew(){dialog(`<h2>${_("Nuevo módulo")}</h2><label>${_("Título")}<input name="title" required></label><label>${_("Carpeta")}<input name="folder" list="fl2" value="General"></label><datalist id="fl2">${[...new Set(Object.values(S.topics).map(t=>t.folder))].map(f=>`<option value="${esc(f)}">`).join("")}</datalist>${endB(_("Crear"))}`,d=>{const t=newTopic(d.title.trim(),d.folder.trim()||"General");S.topics[t.id]=t;ui.lang=src();if(ui.view==="manuals")insertNode(t.id);else ui.tid=t.id;ui.pane="edit";save();render()})},
+ addOld(){dialog(`<h2>${_("Reutilizar un módulo")}</h2><input type="search" data-q="pick" placeholder="${_("Buscar")}" aria-label="${_("Buscar")}"><div class="pick" id="pick">${libRows("",null,"pickT")}</div><div class="end">${btn("close",_("Cancelar"))}</div>`)},
+ pickT(id){insertNode(id);dlg.close();save();render()},
+ up(){const r=find(M().nodes,ui.nid);r.arr.splice(r.i-1,0,r.arr.splice(r.i,1)[0]);save();render()},
+ down(){const r=find(M().nodes,ui.nid);r.arr.splice(r.i+1,0,r.arr.splice(r.i,1)[0]);save();render()},
+ in(){const r=find(M().nodes,ui.nid);r.arr[r.i-1].children.push(r.arr.splice(r.i,1)[0]);save();render()},
+ out(){const r=find(M().nodes,ui.nid),p=find(M().nodes,r.parent.id);p.arr.splice(p.i+1,0,r.arr.splice(r.i,1)[0]);save();render()},
+ unlink(){mark();const r=find(M().nodes,ui.nid);r.arr.splice(r.i,1);ui.nid=(r.arr[r.i]||r.arr[r.i-1]||r.parent)?.id;save();render();toast(_("Quitado del manual; el módulo sigue en la biblioteca"),true)},
+ review(){curTopic().status="review";save();render()},draft(){curTopic().status="draft";save();render()},
+ release(){const t=curTopic();t.status="released";t.history.push(snap(t));save();render();toast(`${_("Versión")} ${t.rev} ${_("liberada")}`)},
+ newRev(){const t=curTopic();t.rev++;t.status="draft";save();render()},
+ history(){const t=curTopic();dialog(`<h2>${_("Versiones liberadas")}</h2><div class="pick">${t.history.map((h,i)=>`<div class="row" style="padding:8px 12px"><span class="grow">${_("Versión")} ${+h.rev} · ${esc(new Date(h.ts).toLocaleString(uiL))}</span>${btn("restore",_("Recuperar"),`data-id="${i}" ${t.status==="released"&&h.rev===t.rev?"disabled":""}`)}</div>`).reverse().join("")}</div><p class="small mut">${_("Recuperar copia ese contenido a un borrador; el historial no cambia.")}</p><div class="end">${btn("close",_("Cerrar"))}</div>`)},
+ restore(i){mark();const t=curTopic(),h=clone(t.history[i]);if(t.status==="released")t.rev++;Object.assign(t,{title:h.title,titleSrc:h.titleSrc||{},blocks:h.blocks,status:"draft"});dlg.close();save();render();toast(`${_("Versión")} ${h.rev} ${_("recuperada como borrador")}`,true)},
+ addB(k){const b=newBlock(k);curTopic().blocks.push(b);save();render();$(`[data-b="${b.id}"]`)?.focus()},
+ bUp(id){moveB(id,-1);save();render()},bDn(id){moveB(id,1);save();render()},
+ bDel(id){mark();const t=curTopic();t.blocks=t.blocks.filter(b=>b.id!==id);save();render();toast(_("Bloque eliminado"),true)},
+ rowA(id){const b=blk(id);tableEdit(b,()=>eachLang(b,r=>r.push(r[0].map(()=>""))));save();render()},rowD(id){mark();const b=blk(id);tableEdit(b,()=>{const n=b.f[src()].rows.length-1;eachLang(b,r=>r.length=Math.min(r.length,n))});save();render();toast(_("Fila eliminada"),true)},
+ colA(id){const b=blk(id);tableEdit(b,()=>eachLang(b,r=>r.forEach(x=>x.push(""))));save();render()},colD(id){mark();const b=blk(id);tableEdit(b,()=>{const n=b.f[src()].rows[0].length-1;eachLang(b,r=>r.forEach(x=>x.length=Math.min(x.length,n)))});save();render();toast(_("Columna eliminada"),true)},
+ okB(id){const b=blk(id);b.src[ui.lang]=JSON.stringify(b.f[src()]);save();render()},okTitle(){const t=curTopic();t.titleSrc[ui.lang]=t.title[src()];save();render()},
+ dupT(){const t=clone(curTopic());t.id=uid();t.title[src()]+=` ${_("(copia)")}`;t.status="draft";t.rev=1;t.history=[];t.blocks.forEach(b=>b.id=uid());S.topics[t.id]=t;ui.tid=t.id;ui.view="topics";save();render()},
+ delT(){mark();delete S.topics[curTopic().id];save();render();toast(_("Módulo eliminado"),true)},
+ upM(){pickFile("image/*",true,f=>upload(f))},upB(id){const b=blk(id);pickFile("image/*",false,f=>upload(f,m=>b.media=m))},
+ repM(id){pickFile("image/*",false,async([f])=>{try{const d=await imgData(f);mark();S.media[id].data=d;save();render();toast(_("Imagen reemplazada"),true)}catch{toast(_("No se pudo leer la imagen"))}})},
+ delM(id){mark();delete S.media[id];save();render();toast(_("Imagen eliminada"),true)},
+ addP(){const p={id:uid(),name:_("Nuevo producto")};S.products.push(p);save();render();const i=$(`[data-pn="${p.id}"]`);i.focus();i.select()},
+ delP(id){const inU=[];const ck=(x,n)=>{if(x.products.includes(id))inU.push(n)};for(const t of Object.values(S.topics))for(const b of[...t.blocks,...t.history.flatMap(h=>h.blocks)])ck(b,tx(t.title,src()));for(const m of Object.values(S.manuals))walk(m.nodes,n=>ck(n,tx(m.title,src())));
+  if(inU.length)return toast(`${_("No se puede eliminar: hay contenido marcado para él en")} `+[...new Set(inU)].join(", "));mark();S.products=S.products.filter(p=>p.id!==id);S.vars.forEach(v=>delete v.v[id]);save();render();toast(_("Producto eliminado"),true)},
+ addV(){let n=1;while(S.vars.some(v=>v.key==="variable"+n))n++;const v={id:uid(),key:"variable"+n,desc:"",def:"",v:{}};S.vars.push(v);save();render();const i=$(`[data-v="${v.id}"]`);i.focus();i.select()},
+ delV(id){mark();S.vars=S.vars.filter(v=>v.id!==id);save();render();toast(_("Variable eliminada"),true)},
+ publish(){pub={lang:ui.lang,pid:ui.pid,rel:false};pubDlg()},
+ goto(id){if(!id||id==="undefined"){dlg.close();return manualDlg(M())}ui.nid=id;ui.lang=pub.lang;ui.pid=pub.pid;ui.pane="edit";dlg.close();render()},
+ pubPdf(){dlg.close();printDoc(M())},pubHtml(){download(fname(M())+".html",fullDoc(M(),pub),"text/html");dlg.close();toast(_("Manual descargado en HTML"))},
+ export(){download(`manuals-backup-${new Date().toLocaleDateString("sv")}.json`,JSON.stringify(S),"application/json");toast(_("Copia del proyecto descargada"))},
+ import(){pickFile(".json,application/json",false,async([f])=>{let o;try{o=JSON.parse(await readAs(f,"readAsText"))}catch{}if(!validState(o))return toast(_("Ese archivo no es una copia válida del proyecto"));dialog(`<h2>${_("Importar proyecto")}</h2><p>${_("Se sustituirá el proyecto actual por")} ${_("«")}${esc(f.name)}${_("»")} (${Object.keys(o.manuals).length} ${_("manuales,")} ${Object.keys(o.topics).length} ${_("módulos")}).</p>${endB(_("Sustituir"))}`,()=>{mark();S=o;ui.view="manuals";ui.lang=src();save();render();toast(_("Proyecto importado"),true)})})},
+ blank(){dialog(`<h2>${_("Empezar proyecto vacío")}</h2><p>${_("Se sustituirá el proyecto actual. Exporta antes una copia si quieres conservarlo.")}</p><label>${_("Empresa")}<input name="company"></label><label>${_("Idioma de origen")}<select name="src">${opts(Object.entries(LANGS),uiL)}</select></label>${endB(_("Empezar vacío"))}`,d=>{mark();S=emptyState(d.src,d.company);ui.view="manuals";ui.lang=d.src;save();render();toast(_("Proyecto vacío creado"),true)})}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(b&&!b.disabled)A[b.dataset.act](b.dataset.id)});
+
+let last=null;
+document.addEventListener("focusin",e=>{if(e.target.matches("[data-b][data-k],[data-b][data-r]"))last=e.target});
+document.addEventListener("input",e=>{const el=e.target,d=el.dataset,t=curTopic();
+ if(d.q==="lib"){ui.q=el.value;$("#lib").innerHTML=libRows(ui.q,ui.tid,"topic");return}
+ if(d.q==="pick"){$("#pick").innerHTML=libRows(el.value,null,"pickT");return}
+ if("tt"in d){t.title[ui.lang]=el.value;if(ui.lang!==src())t.titleSrc[ui.lang]=t.title[src()];const s=$(".tr.on .t");if(s)s.textContent=tx(t.title,ui.view==="topics"?src():ui.lang)}
+ else if("folder"in d)t.folder=el.value;
+ else if(d.b&&(d.k||d.r)){const b=blk(d.b),f=b.f[ui.lang]??={};if(d.k)f[d.k]=el.value;else{f.rows??=b.f[src()].rows.map(r=>r.map(()=>""));(f.rows[d.r]??=[])[d.c]=el.value}
+  if(ui.lang!==src())b.src[ui.lang]=JSON.stringify(b.f[src()]);const fl=$(`[data-fl="${b.id}"]`);if(fl)fl.innerHTML=flag(trState(b,ui.lang))}
+ else if(d.bp==="width")blk(d.b).width=Math.min(100,Math.max(10,+el.value||80));
+ else if(d.mn)S.media[d.mn].name=el.value;
+ else if(d.pn)S.products.find(p=>p.id===d.pn).name=el.value;
+ else if(d.v&&d.vk!=="key"){const v=S.vars.find(v=>v.id===d.v);if(d.vp)v.v[d.vp]=el.value;else v[d.vk]=el.value}
+ else if(d.set)S.settings[d.set]=el.value||(d.set==="logo"?null:"");
+ else return;
+ if(t&&(ui.view==="manuals"||ui.view==="topics"))t.updated=Date.now();save();preview()});
+function renameVar(v,k){const old=v.key;v.key=k;const re=new RegExp("\\{\\{\\s*"+old.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\s*\\}\\}","g"),sw=s=>s.replace(re,()=>`{{${k}}}`);
+ const deep=o=>{for(const i in o)if(typeof o[i]==="string")o[i]=sw(o[i]);else if(o[i])deep(o[i])};
+ const bs=t=>t.blocks.forEach(b=>{const ok=Object.keys(b.src).filter(l=>trStateRaw(b,l));deep(b.f);ok.forEach(l=>b.src[l]=JSON.stringify(b.f[src()]))});
+ for(const t of Object.values(S.topics))for(const x of[t,...t.history]){bs(x);const ok=Object.keys(x.titleSrc||{}).filter(l=>x.titleSrc[l]===x.title[src()]);deep(x.title);ok.forEach(l=>x.titleSrc[l]=x.title[src()])}}
+const trStateRaw=(b,l)=>b.src[l]===JSON.stringify(b.f[src()]);
+document.addEventListener("change",e=>{const el=e.target,d=el.dataset;
+ if(el.id==="uil"){uiL=el.value;try{localStorage.setItem("ui-lang",uiL)}catch{}$("#saved").textContent=db&&!stale?_("Guardado en este navegador"):"";save();return render()}
+ if(d.ch){if(d.ch==="full")ui.full=el.checked;else ui[d.ch]=el.value;if(d.ch==="mid")ui.nid=null;render()}
+ else if(d.pub){pub[d.pub]=d.pub==="rel"?el.checked:el.value;pubDlg();$(`[data-pub="${d.pub}"]`)?.focus()}
+ else if(d.bp&&d.bp!=="width"){blk(d.b)[d.bp]=el.value||null;save();render()}
+ else if(d.prod){const x=d.prod==="node"?find(M().nodes,d.id).node:blk(d.id);x.products=el.checked?[...x.products,el.value]:x.products.filter(p=>p!==el.value);save();render()}
+ else if(d.lg){const s=S.settings;s.langs=el.checked?[...s.langs,d.lg]:s.langs.filter(l=>l!==d.lg);save()}
+ else if(d.vk==="key"){const v=S.vars.find(v=>v.id===d.v),k=el.value.trim();if(!k||/[{}*\[\]&<>"']/.test(k)||S.vars.some(x=>x!==v&&x.key===k)){el.value=v.key;return toast(_("El nombre debe ser único y sin símbolos especiales"))}if(k!==v.key){renameVar(v,k);save();toast(_("Variable renombrada también en los textos"))}el.value=k}
+ else if(d.ins&&el.value){const x=d.ins==="var"?`{{${el.value}}}`:`[[${el.value}]]`;el.value="";if(!last?.isConnected)return toast(_("Haz clic primero en el texto donde quieres insertarlo"));last.setRangeText(x,last.selectionStart,last.selectionEnd,"end");last.dispatchEvent(new Event("input",{bubbles:true}));last.focus()}});
+
+/* arrastrar y soltar en la estructura */
+let drag=null;const clr=()=>document.querySelectorAll(".before,.after,.into").forEach(n=>n.classList.remove("before","after","into"));
+const zone=(e,r)=>{const b=r.getBoundingClientRect(),y=(e.clientY-b.top)/b.height;return y<.3?"before":y>.7?"after":"into"};
+document.addEventListener("dragstart",e=>{const r=e.target.closest?.(".tr[draggable]");if(r){drag=r.dataset.id;e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain","")}});
+document.addEventListener("dragover",e=>{const r=drag&&e.target.closest?.(".tr[draggable]");clr();if(!r||r.dataset.id===drag||find(find(M().nodes,drag).node.children,r.dataset.id))return;e.preventDefault();r.classList.add(zone(e,r))});
+document.addEventListener("drop",e=>{const r=drag&&e.target.closest?.(".tr[draggable]");clr();if(!r||r.dataset.id===drag)return;const a=find(M().nodes,drag);if(find(a.node.children,r.dataset.id))return;e.preventDefault();const z=zone(e,r);a.arr.splice(a.i,1);const b=find(M().nodes,r.dataset.id);if(z==="into")b.node.children.push(a.node);else b.arr.splice(b.i+(z==="after"),0,a.node);ui.nid=drag;save();render()});
+document.addEventListener("dragend",()=>{drag=null;clr()});
+
+(async()=>{try{db=await openDb();const s=await idb("readonly",s=>s.get("state"));if(s)S=s}catch{}if(!S){seed();save()}else $("#saved").textContent=db?_("Guardado en este navegador"):"";ui.lang=src();render();navigator.storage?.persist?.()})();
+</script>
+</body>
+</html>
