@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Manual Workshop</title>
+<title>Manuals Portal</title>
 <style>
 :root{color-scheme:light;--bg:#e6eaec;--panel:#fff;--soft:#f3f5f6;--ink:#18232b;--mut:#56646e;--line:#cfd7db;--acc:#0a6470;--acc2:#e0eff0;--bad:#b3261e;--warn:#8a5200;--ok:#1d6b3c}
 *{box-sizing:border-box}
@@ -104,7 +104,7 @@ const clone=o=>structuredClone(o);
 /* idioma de la interfaz: texto base -> [inglés, danés] */
 let uiL="en";try{const l=localStorage.getItem("ui-lang");if(["en","da","es"].includes(l))uiL=l}catch{}
 const TR={
-"Taller de Manuales":["Manual Workshop","Manualværksted"],
+"Portal de Manuales":["Manuals Portal","Manualportal"],
 "Guardando…":["Saving…","Gemmer…"],
 "Guardado en este navegador":["Saved in this browser","Gemt i denne browser"],
 "No se pudo guardar: exporta una copia en Ajustes":["Could not save: export a copy in Settings","Kunne ikke gemme: eksportér en kopi under Indstillinger"],
@@ -344,9 +344,9 @@ let S=null;
 /* ---------- acceso: misma contraseña que Spare Parts Portal ----------
    La contraseña se comprueba en este navegador intentando abrir el archivo cifrado del portal.
    No se envía ni se guarda. Es una puerta de entrada: el código de esta página es público. */
-const GT={en:["Manual Workshop","Private tool. Enter the access password.","Access password","Unlock","Unlocking…","Wrong password","The password could not be checked. Try again in a moment.","Use the same password as the Spare Parts Portal.","Before you type your password, check that the address bar shows","Sign out"],
-da:["Manualværksted","Privat værktøj. Indtast adgangskoden.","Adgangskode","Lås op","Låser op…","Forkert adgangskode","Adgangskoden kunne ikke kontrolleres. Prøv igen om lidt.","Brug samme adgangskode som til Spare Parts Portal.","Før du indtaster adgangskoden, skal du kontrollere, at adresselinjen viser","Log ud"],
-es:["Taller de Manuales","Herramienta privada. Introduce la contraseña de acceso.","Contraseña de acceso","Entrar","Comprobando…","Contraseña incorrecta","No se pudo comprobar la contraseña. Inténtalo en un momento.","Usa la misma contraseña que en Spare Parts Portal.","Antes de escribir tu contraseña, comprueba que la barra de direcciones muestra","Salir"]};
+const GT={en:["Manuals Portal","Private tool. Enter the access password.","Access password","Unlock","Unlocking…","Wrong password","The password could not be checked. Try again in a moment.","Use the same password as the Spare Parts Portal.","Before you type your password, check that the address bar shows","Sign out"],
+da:["Manualportal","Privat værktøj. Indtast adgangskoden.","Adgangskode","Lås op","Låser op…","Forkert adgangskode","Adgangskoden kunne ikke kontrolleres. Prøv igen om lidt.","Brug samme adgangskode som til Spare Parts Portal.","Før du indtaster adgangskoden, skal du kontrollere, at adresselinjen viser","Log ud"],
+es:["Portal de Manuales","Herramienta privada. Introduce la contraseña de acceso.","Contraseña de acceso","Entrar","Comprobando…","Contraseña incorrecta","No se pudo comprobar la contraseña. Inténtalo en un momento.","Usa la misma contraseña que en Spare Parts Portal.","Antes de escribir tu contraseña, comprueba que la barra de direcciones muestra","Salir"]};
 async function checkPass(pw){
  let r;for(const s of ["spare-parts-portal-test","spare-parts-portal-demo"]){r=await fetch("/"+s+"/data.enc",{cache:"no-cache"});if(r.ok)break}
  if(!r.ok)throw new Error("net");
@@ -493,7 +493,7 @@ function checks(m,o){const out=[],pl=plan(m,o.pid,o.rel),add=(n,lv,msg)=>out.pus
 const opts=(o,v)=>o.map(([k,n])=>`<option value="${esc(k)}"${k===v?" selected":""}>${esc(n)}</option>`).join("");
 const btn=(act,t,x="",cls="")=>`<button type="button" data-act="${act}" class="${cls}" ${x}>${t}</button>`;
 function render(){
- $("#app").textContent=document.title=_("Taller de Manuales");document.documentElement.lang=$("#uil").value=uiL;$("#out").textContent=GT[uiL][9];
+ $("#app").textContent=document.title=_("Portal de Manuales");document.documentElement.lang=$("#uil").value=uiL;$("#out").textContent=GT[uiL][9];
  const a=document.activeElement,key=a?.dataset?.act&&[a.dataset.act,a.dataset.id],sc=[".ptree",".pedit",".page"].map(s=>$(s)?.scrollTop);
  if(!S.manuals[ui.mid])ui.mid=Object.keys(S.manuals)[0]||null;
  if(M()&&!find(M().nodes,ui.nid))ui.nid=M().nodes[0]?.id||null;
